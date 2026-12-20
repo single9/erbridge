@@ -5,7 +5,7 @@
 //! PSKs verifies (see [`crate::noise::accept_any`]); its `sni` is the routing
 //! key for inbound TLS connections. Only the PSK (a hash of the token) is
 //! stored, never the token itself.
-
+//!
 use std::collections::HashSet;
 use std::path::Path;
 
@@ -15,6 +15,7 @@ use serde::{Deserialize, Serialize};
 use crate::noise::Psk;
 
 pub const DEFAULT_MAX_CONNS: usize = 64;
+pub const MAX_TENANTS: usize = 1000;
 
 fn default_max_conns() -> usize {
     DEFAULT_MAX_CONNS
@@ -85,6 +86,11 @@ impl TenantSet {
         let mut names = HashSet::new();
         let mut hosts = HashSet::new();
         let mut psks = HashSet::new();
+
+        if tenants.len() > MAX_TENANTS {
+            bail!("too many tenants");
+        }
+
         for t in &tenants {
             if t.name.is_empty() {
                 bail!("tenant has an empty name");
@@ -452,10 +458,11 @@ mod tests {
         let bad = "name = \"a\"\npsk = \"zz\"\nsni = \"a.x\"\n";
         assert!(toml::from_str::<Tenant>(bad).is_err());
     }
+}
 
-    fn hex_of(b: &[u8; 32]) -> String {
-        b.iter().map(|x| format!("{x:02x}")).collect()
-    }
+#[cfg(test)]
+fn hex_of(b: &[u8; 32]) -> String {
+    b.iter().map(|x| format!("{x:02x}")).collect()
 }
 
 #[cfg(test)]
