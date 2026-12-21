@@ -2,6 +2,24 @@
 
 All notable changes to this project are documented in this file.
 
+## [0.4.1] - 2026-12-21
+
+### Bug Fixes
+
+- Cap TenantSet at 1000 tenants
+
+### Build
+
+- Drop the unused thiserror dependency and the redundant homepage field
+
+### CI
+
+- Call out breaking changes in the changelog
+
+### Styling
+
+- Format leak_test.rs
+
 ## [0.4.0] - 2026-11-20
 
 ### ⚠ Breaking Changes
